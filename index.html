@@ -1,37 +1,34 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10233a"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css"><title>Romano</title></head><body>
 <header><div class="brand"><img src="icon-192.png" alt=""><div><h1>Roman</h1><p>Laboratoire acoustique mobile · v1.0</p></div></div><span class="tag">Prototype MP</span></header>
-<main><nav aria-label="Étapes"><button data-tab="measure" class="active">1. Mesurer<div class="guide-box">
-  <button 
-    type="button" 
-    id="toggleGuideBtn" 
-    class="guide-toggle" 
-    aria-expanded="false" 
-    aria-controls="guideContent">
-    <span>Mode d’emploi et limites du diagnostic</span>
-    <span aria-hidden="true" id="guideIcon">+</span>
-  </button>
+<main><nav aria-label="Étapes"><button data-tab="measure" class="active">1. Mesurer<details class="result" style="margin-top: 16px;">
+    <summary style="cursor: pointer; font-weight: 600; color: var(--yellow-dark); font-size: 15px;">
+      📖 Mode d’emploi
+    </summary>
+    <div style="margin-top: 12px; font-size: 14px; line-height: 1.5;">
+      
+      <h3 style="margin-top: 6px;">1. Autorisation du microphone</h3>
+      <p>Lors de la première mesure, votre navigateur demande l’accès au microphone. Cliquez sur <strong>Autoriser</strong>. En cas de blocage, vérifiez l'icône de cadenas dans la barre d'adresse de votre navigateur et rechargez la page.</p>
 
-  <div id="guideContent" class="guide-content" role="region" aria-labelledby="toggleGuideBtn" hidden>
-    <h3>1. Autorisation du microphone</h3>
-    <p>Lors de la première mesure, autorisez l’accès au microphone dans la fenêtre du navigateur. En cas de refus, débloquez l’autorisation via l’icône à gauche de la barre d’adresse puis rechargez la page.</p>
+      <h3>2. Distance recommandée</h3>
+      <p>Placez le microphone à <strong>10 à 30 cm</strong> de la source sonore (sans contact direct ni obstruction), dans un environnement le plus calme possible afin d'éviter les bruits parasites.</p>
 
-    <h3>2. Distance recommandée</h3>
-    <p>Placez le microphone entre <strong>10 et 30 cm</strong> de la source sonore, sans contact direct, dans un environnement calme.</p>
+      <h3>3. Description des états</h3>
+      <ul style="padding-left: 18px; margin: 6px 0 12px;">
+        <li><strong>Normal (Sain) :</strong> Signature acoustique régulière, conforme au fonctionnement de référence.</li>
+        <li><strong>Anomalie / Usure :</strong> Apparition de fréquences inhabituelles, frottements ou vibrations modérées nécessitant une surveillance.</li>
+        <li><strong>Défaut critique :</strong> Écart important par rapport au modèle de référence, signalant un dysfonctionnement avéré.</li>
+      </ul>
 
-    <h3>3. Description des états</h3>
-    <ul>
-      <li><strong>Normal :</strong> signature acoustique régulière conforme au fonctionnement sain.</li>
-      <li><strong>Anomalie / Usure :</strong> apparition de vibrations ou fréquences inhabituelles nécessitant une surveillance.</li>
-      <li><strong>Défaut critique :</strong> écart important signalant un dysfonctionnement avéré.</li>
-    </ul>
+      <h3>4. Signification des résultats</h3>
+      <p>L'application affiche les probabilités (%) associées à chaque état ainsi qu'un <strong>indice de confiance</strong>. Plus la barre est élevée pour un état donné, plus le son capté correspond à cette classe du modèle.</p>
 
-    <h3>4. Signification des résultats</h3>
-    <p>Les pourcentages et barres indiquent le niveau de correspondance entre le son enregistré et chaque état appris par le modèle.</p>
+      <h3>5. Limites du diagnostic</h3>
+      <p class="hint" style="font-size: 13px; margin-bottom: 0;">
+        Cet outil fournit une <strong>aide à la décision indicative</strong> basée sur l'analyse acoustique. La précision dépend de la qualité du microphone, du bruit ambiant et des données d'entraînement. Il ne remplace pas une inspection mécanique approfondie ni l'avis d'un technicien qualifié.
+      </p>
 
-    <h3>5. Limites du diagnostic</h3>
-    <p>Cet outil fournit une aide indicative basée sur l’analyse sonore. La fiabilité dépend du microphone, du bruit ambiant et des données d’entraînement ; il ne remplace pas un contrôle technique professionnel.</p>
-  </div>
-</div></details></button><button data-tab="learn">2. Apprendre</button><button data-tab="diagnose">3. Diagnostiquer</button></nav>
+    </div>
+  </details></div></details></button><button data-tab="learn">2. Apprendre</button><button data-tab="diagnose">3. Diagnostiquer</button></nav>
 <section id="measure" class="panel"><h2>Acquisition acoustique</h2><p>Le microphone mesure le signal audio réel. Une acquisition dure environ 1,2 s.</p><div class="actions"><button id="mic" class="primary">Activer le micro</button><button id="stop">Couper le micro</button></div><p id="status" role="status">Micro inactif.</p><div class="plots"><div class="plot"><h3>Signal temporel</h3><canvas id="wave" width="640" height="185" aria-label="Amplitude numérique en fonction du temps"></canvas><small id="timeaxis">Temps (ms)</small></div><div class="plot"><h3>Spectre</h3><canvas id="spectrum" width="640" height="185" aria-label="Spectre fréquentiel"></canvas><small>Fréquence (Hz) · amplitude relative</small></div></div><div class="stats"><div><small>Fréquence dominante</small><strong id="freq">N/D</strong></div><div><small>Niveau numérique</small><strong id="rms">N/D</strong></div></div><h3>Constituer le jeu de données</h3><label>État réel de la source<select id="label"><option value="0">Arrêt / fond sonore</option><option value="1">Régime A (référence)</option><option value="2">Régime B (différent)</option></select></label><div class="actions"><button id="addTrain" class="primary">Acquérir pour apprendre</button><button id="addTest">Acquérir pour tester</button></div><p class="hint">Choisir l'état réel AVANT l'acquisition. Aucun son brut n'est conservé ; seulement des caractéristiques numériques.</p></section>
 <section id="learn" class="panel" hidden><h2>Apprentissage et évaluation</h2><p>Le modèle k plus proches voisins (k-NN) compare les nouvelles signatures aux exemples étiquetés.</p><div id="counts"></div><label>Nombre de voisins k<select id="k"><option>1</option><option selected>3</option><option>5</option></select></label><label>Distance maximale au voisin le plus proche<input id="threshold" type="number" min="0.01" max="10" step="0.05" value="0.35"></label><p class="hint">Au-delà de cette distance, ou sans majorité stricte, le modèle répond « Indéterminé ».</p><div class="actions"><button id="train" class="primary">Entraîner / mettre à jour</button><button id="evaluate">Évaluer sur le jeu test</button></div><p id="modelStatus" role="status">Aucun modèle entraîné.</p><div id="evaluation"></div><h3>Sauvegarde locale</h3><div class="actions"><button id="export">Exporter les données JSON</button><label class="file">Importer un JSON<input id="import" type="file" accept=".json,application/json"></label><button id="reset">Effacer les données</button></div><p class="hint">Les données sont stockées dans ce navigateur. Exporter avant de changer d'appareil ou d'installer l'application.</p></section>
 <section id="diagnose" class="panel" hidden><h2>Diagnostic sur un son inconnu</h2><p>Placez le téléphone près de la source, activez le micro dans Mesurer puis revenez ici.</p><button id="predict" class="primary">Lancer une analyse réelle</button><p id="diagStatus" role="status">Entraîner d'abord un modèle.</p><div class="result"><small>État estimé</small><h2 id="predLabel">N/D</h2><div id="votes"></div><p id="distance"></p></div><div class="stats"><div><small>Fréquence</small><strong id="dfreq">N/D</strong></div><div><small>Niveau</small><strong id="drms">N/D</strong></div></div><h3>Historique de cette session</h3><div id="history">Aucune analyse.</div><button id="csv">Exporter l'historique CSV</button></section>
