@@ -14,26 +14,21 @@ function classify(samples,v,k,maxDistance){
     throw new Error("Nombre d'exemples insuffisant par rapport à k.");
   }
 
-  // Association de chaque exemple à sa distance sans muter le tableau initial
   const scored = samples.map(sample => ({
     label: sample.label,
     d: distance(sample.v, v)
   }));
 
-  // Tri par ordre croissant de distance
   scored.sort((x, y) => x.d - y.d);
 
-  // Sélection des k plus proches voisins et décompte des votes
   const neighbors = scored.slice(0, k);
   const votes = [0, 0, 0];
   for (const neighbor of neighbors) {
     votes[neighbor.label]++;
   }
 
-  // Distance du voisin le plus proche
   const d = neighbors[0].d;
 
-  // Vérification des conditions de rejet et de majorité stricte
   let label = -1;
   if (d <= maxDistance) {
     const majorityThreshold = k / 2;
